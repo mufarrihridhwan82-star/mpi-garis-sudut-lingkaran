@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab Virtual Garis, Sudut, dan Lingkaran</title>
+<style>
+:root{--bg:#f4f8ff;--card:#fff;--fg:#1d2a44;--mut:#5b6b8a;--line:#d5deef;--pri:#2f6fed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--card:#18223a;--fg:#eaf0ff;--mut:#9fb0d3;--line:#2c3a5c;--pri:#6b9bff}}
+:root[data-theme="dark"]{--bg:#0f1626;--card:#18223a;--fg:#eaf0ff;--mut:#9fb0d3;--line:#2c3a5c;--pri:#6b9bff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:900px;margin:0 auto;padding:12px}
+h1{font-size:1.25rem;margin:4px 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button{padding:8px 4px;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;font-size:.78rem;cursor:pointer}
+.tabs button b{display:block;font-size:1.4rem}
+.tabs button.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.misi{background:var(--card);border:2px dashed var(--pri);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+svg{width:100%;max-height:60vh;background:var(--card);border-radius:12px;border:1px solid var(--line);touch-action:none;display:block}
+svg text{fill:var(--fg);font-weight:700;font-size:13px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+button.b,select,input[type=number]{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:.9rem}
+button.b{cursor:pointer;background:var(--pri);color:#fff;border:0}
+button.b.o{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+button.b.s{outline:3px solid #f39c12}
+input[type=number]{width:80px}input[type=range]{flex:1;min-width:120px}
+.ok{color:#1e9e5a;font-weight:700}.no{color:#d9534f;font-weight:700}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}td{padding:3px 6px;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:14px 0}
+.hide{display:none}
+</style></head><body><div class="w">
+<h1>📐 LAB VIRTUAL GARIS, SUDUT, DAN LINGKARAN</h1>
+<div class="tabs" id="tabs">
+<button data-t="1" class="on"><b>↗️</b>Lab Dua Garis</button>
+<button data-t="2"><b>⭕</b>Sudut Pusat &amp; Keliling</button>
+<button data-t="3"><b>🍕</b>Luas &amp; Keliling</button>
+<button data-t="4"><b>🏆</b>Tantangan</button></div>
+<div class="misi" id="misi"></div>
+
+<section id="t1">
+<div class="row"><button class="b" id="mA">Dua garis berpotongan</button><button class="b o" id="mB">Dua garis sejajar + transversal</button></div>
+<svg id="s1" viewBox="0 0 400 300"></svg>
+<div class="card" id="c1"></div>
+</section>
+
+<section id="t2" class="hide">
+<svg id="s2" viewBox="0 0 400 300"></svg>
+<div class="card">
+<div class="row">Sudut pusat: <input type="number" id="i2a" min="1" max="180" value="120"> ° <button class="b o" id="g2a">Pakai</button>
+Sudut keliling: <input type="number" id="i2b" min="1" max="90" value="60"> ° <button class="b o" id="g2b">Pakai</button>
+<button class="b" id="g2c">Diameter (AB)</button></div>
+<div id="o2"></div></div>
+</section>
+
+<section id="t3" class="hide">
+<svg id="s3" viewBox="0 0 400 300"></svg>
+<div class="card">
+<div class="row">Jari-jari r: <input type="range" id="r3" min="1" max="20" value="7"> <b id="rv"></b> cm</div>
+<div class="row">Sudut pusat θ: <input type="range" id="th3" min="5" max="355" value="90"> <b id="tv"></b>°</div>
+<div class="row">π = <select id="pi3"><option value="a">22/7</option><option value="b">3,14</option></select>
+<label><input type="checkbox" id="c3a" checked> juring</label><label><input type="checkbox" id="c3b" checked> tembereng</label><label><input type="checkbox" id="c3c" checked> segitiga</label></div>
+<div id="o3"></div>
+<div class="row">Tebak luas juring: <input type="number" id="gs" step="any"> <button class="b o" id="gb">Cek tebakan</button> <span id="gr"></span></div></div>
+</section>
+
+<section id="t4" class="hide"><div class="card" id="q"></div></section>
+<footer>Dibuat oleh Mufarrih Ridhwan, S.Si.Gr. – SMPN 59 Kota Bandung</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s),D=Math.PI/180;
+const F=n=>String(+(+n).toFixed(2)).replace('.',','),num=v=>parseFloat(String(v).replace(',','.'));
+const norm=a=>((a%360)+360)%360,sd=a=>{a=norm(a);return a>180?a-360:a};
+const P=(cx,cy,r,a)=>[cx+r*Math.cos(a*D),cy+r*Math.sin(a*D)];
+const wedge=(cx,cy,r,a1,a2,f,op)=>{const d=sd(a2-a1),s=P(cx,cy,r,a1),e=P(cx,cy,r,a1+d);return `<path d="M${cx} ${cy}L${s[0]} ${s[1]}A${r} ${r} 0 0 ${d>0?1:0} ${e[0]} ${e[1]}Z" fill="${f}" fill-opacity="${op}" stroke="${f}"/>`};
+const lab=(cx,cy,r,a1,a2,t)=>{const p=P(cx,cy,r,a1+sd(a2-a1)/2);return `<text x="${p[0]}" y="${p[1]}">${t}</text>`};
+const hd=(id,p,c)=>`<circle data-h="${id}" cx="${p[0]}" cy="${p[1]}" r="11" fill="${c}" stroke="#fff" stroke-width="3" style="cursor:grab"/>`;
+const ln=(a,b,c,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w||2.5}"/>`;
+function setup(svg,fn){let d=null;const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+svg.addEventListener('pointerdown',e=>{const h=e.target.dataset&&e.target.dataset.h;if(h){d=h;svg.setPointerCapture(e.pointerId)}});
+svg.addEventListener('pointermove',e=>{if(d){const p=pt(e);fn(d,p.x,p.y)}});
+svg.addEventListener('pointerup',()=>d=null)}
+const ang=(x,y,cx,cy)=>Math.atan2(y-cy,x-cx)/D;
+
+/* ===== TAB 1 ===== */
+let mode='A',a1=20,th1=70,t=60,y1=95,y2=205,sel=null;
+const G={sehadap:{n:'Sehadap',p:[[1,5],[2,6],[3,7],[4,8]],e:1},dalam:{n:'Berseberangan dalam',p:[[3,6],[4,5]],e:1},luar:{n:'Berseberangan luar',p:[[1,8],[2,7]],e:1},sd:{n:'Sepihak dalam',p:[[3,5],[4,6]],e:0},sl:{n:'Sepihak luar',p:[[1,7],[2,8]],e:0},bt:{n:'Bertolak belakang',p:[[1,4],[2,3],[5,8],[6,7]],e:1},pl:{n:'Berpelurus',p:[[1,2],[3,4],[5,6],[7,8],[1,3],[2,4],[5,7],[6,8]],e:0}};
+const PC=['#e67e22','#9b59b6','#16a085','#d35400','#2980b9','#c0392b','#27ae60','#8e44ad'];
+const val=i=>[t,180-t,180-t,t][(i-1)%4];
+function r1(){const s=$('#s1');let h='';
+if(mode==='A'){const p=[200,150],th=th1,A=a1,c=['#e74c3c','#3498db'];
+const rs=[[A,A+th],[A+th,A+180],[A+180,A+180+th],[A+180+th,A+360]],v=[th,180-th,th,180-th];
+rs.forEach((r,i)=>{h+=wedge(200,150,34,r[0],r[1],c[i%2],.45)});
+h+=ln(P(200,150,400,A),P(200,150,-400,A),'#34495e')+ln(P(200,150,400,A+th),P(200,150,-400,A+th),'#34495e');
+if(Math.abs(th-90)<.6)h+=`<rect x="200" y="150" width="16" height="16" fill="none" stroke="#1e9e5a" stroke-width="2" transform="rotate(${A} 200 150)"/>`;
+rs.forEach((r,i)=>{h+=lab(200,150,56,r[0],r[1],F(v[i])+'°')});
+h+=hd('h1',P(200,150,115,A),'#e67e22')+hd('h2',P(200,150,115,A+th),'#16a085');
+s.innerHTML=h;
+$('#c1').innerHTML=`<div class="row">Besar sudut: <input type="range" id="sl1" min="1" max="179" value="${Math.round(th)}"> <input type="number" id="in1" min="1" max="179" value="${F(th)}">°</div>
+<div>🔴 Merah = sudut bertolak belakang (sama besar: <b>${F(th)}°</b>).<br>🔵 Biru = sudut bertolak belakang (sama besar: <b>${F(180-th)}°</b>).<br>Merah + biru bersebelahan = ${F(th)}° + ${F(180-th)}° = <b>180°</b> (berpelurus).${Math.abs(th-90)<.6?'<br><span class="ok">✅ Garis tegak lurus! Semua sudut siku-siku 90°.</span>':''}</div>`;
+$('#sl1').oninput=e=>{th1=+e.target.value;r1()};$('#in1').onchange=e=>{th1=Math.min(179,Math.max(1,num(e.target.value)||70));r1()};
+}else{const lx=i=>200+(i-150)/Math.tan(t*D),p1=[lx(y1),y1],p2=[lx(y2),y2];
+h+=ln([0,y1],[400,y1],'#34495e')+ln([0,y2],[400,y2],'#34495e')+ln(P(200,150,300,t),P(200,150,-300,t),'#e74c3c');
+h+=`<text x="372" y="${y1-10}">garis k</text><text x="372" y="${y2-10}">garis l</text>`;
+const g=sel?G[sel]:null,col={};if(g)g.p.forEach((q,k)=>q.forEach(i=>col[i]=PC[k%8]));
+[[p1,1],[p2,5]].forEach(([pp,b])=>{const W=[[180,t+180],[t+180,360],[t,180],[0,t]];
+W.forEach((w,k)=>{const i=b+k,f=g?(col[i]||'#999'):(k%3?'#3498db':'#e74c3c'),op=g?(col[i]?.85:.12):.5;
+h+=wedge(pp[0],pp[1],26,w[0],w[1],f,op)+lab(pp[0],pp[1],41,w[0],w[1],'∠'+i)})});
+h+=hd('t',P(200,150,110,t),'#e67e22')+hd('y1',[26,y1],'#16a085')+hd('y2',[26,y2],'#16a085');s.innerHTML=h;
+let o=`<div class="row">`+Object.keys(G).map(k=>`<button class="b o ${sel===k?'s':''}" data-g="${k}">${G[k].n}</button>`).join('')+`</div>`;
+if(g)o+=`<div><b>${g.n}</b> → ${g.e?'<span class="ok">SAMA BESAR</span>':'<span class="ok">JUMLAHNYA 180°</span>'}<br>`+g.p.map((q,k)=>`<span class="sw" style="background:${PC[k%8]}"></span>∠${q[0]} (${F(val(q[0]))}°) ${g.e?'=':'+'} ∠${q[1]} (${F(val(q[1]))}°)`).join(' &nbsp; ')+`</div>`;
+else o+='<div>Pilih sifat sudut di atas, lalu geser garis miring (titik oranye) atau garis sejajar (titik hijau).</div>';
+o+=`<div class="row">Diketahui ∠<select id="ci">${[1,2,3,4,5,6,7,8].map(i=>`<option>${i}</option>`).join('')}</select> = <input type="number" id="cv" value="${F(t)}">° Cari ∠<select id="cj">${[1,2,3,4,5,6,7,8].map(i=>`<option ${i==5?'selected':''}>${i}</option>`).join('')}</select> <button class="b" id="cb">Hitung</button></div><div id="cr"></div>`;
+$('#c1').innerHTML=o;
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.g?null:b.dataset.g;r1()});
+$('#cb').onclick=()=>{const i=+$('#ci').value,j=+$('#cj').value,v=num($('#cv').value);if(!(v>0&&v<180)){$('#cr').innerHTML='<span class="no">Masukkan 0–180.</span>';return}
+t=Math.min(155,Math.max(25,((i-1)%4%3===0)?v:180-v));r1();$('#ci').value=i;$('#cj').value=j;$('#cv').value=F(v);
+let k=Object.values(G).find(g=>g.p.some(q=>(q[0]==i&&q[1]==j)||(q[0]==j&&q[1]==i)));
+$('#cr').innerHTML=i==j?'Sudut yang sama.':`∠${i} = ${F(v)}° → ∠${j} = <b>${F(val(j))}°</b> ${k?`karena ${k.n} (${k.e?'sama besar':'jumlah 180°, '+F(v)+'° + ∠'+j+' = 180°'})`:'(lewat sudut lain yang berhubungan)'}`}}}
+setup($('#s1'),(id,x,y)=>{if(id==='h1')a1=ang(x,y,200,150);else if(id==='h2')th1=Math.min(179,Math.max(1,sd(ang(x,y,200,150)-a1+0)<0?sd(ang(x,y,200,150)-a1)+180:sd(ang(x,y,200,150)-a1)));
+else if(id==='t'){let a=norm(ang(x,y,200,150));if(a>180)a-=180;t=Math.min(155,Math.max(25,a))}
+else if(id==='y1')y1=Math.min(y2-50,Math.max(30,y));else if(id==='y2')y2=Math.max(y1+50,Math.min(280,y));
+r1()});
+$('#mA').onclick=()=>{mode='A';$('#mA').className='b';$('#mB').className='b o';r1()};
+$('#mB').onclick=()=>{mode='B';$('#mB').className='b';$('#mA').className='b o';r1()};
+
+/* ===== TAB 2 ===== */
+let A2=210,B2=330,C2=90;
+function r2(){const O=[200,150],R=105,pa=P(200,150,R,A2),pb=P(200,150,R,B2),pc=P(200,150,R,C2);
+const m=Math.abs(sd(B2-A2)),va=[pa[0]-pc[0],pa[1]-pc[1]],vb=[pb[0]-pc[0],pb[1]-pc[1]];
+const x=Math.acos((va[0]*vb[0]+va[1]*vb[1])/(Math.hypot(...va)*Math.hypot(...vb)||1))/D;
+let h=`<circle cx="200" cy="150" r="${R}" fill="none" stroke="#7f8c8d" stroke-width="2"/>`+wedge(200,150,28,A2,B2,'#e74c3c',.5)+wedge(pc[0],pc[1],26,ang(pa[0],pa[1],pc[0],pc[1]),ang(pb[0],pb[1],pc[0],pc[1]),'#3498db',.55);
+h+=ln(O,pa,'#e74c3c')+ln(O,pb,'#e74c3c')+ln(pc,pa,'#3498db')+ln(pc,pb,'#3498db')+lab(200,150,45,A2,B2,F(m)+'°');
+const ma=ang(pa[0],pa[1],pc[0],pc[1]),mb=ang(pb[0],pb[1],pc[0],pc[1]);h+=lab(pc[0],pc[1],42,ma,mb,F(x)+'°');
+h+=`<text x="200" y="150" dy="-8" style="font-size:11px">O</text>`+hd('A',pa,'#e67e22')+hd('B',pb,'#16a085')+hd('C',pc,'#2980b9')+`<text x="${pa[0]}" y="${pa[1]-20}">A</text><text x="${pb[0]}" y="${pb[1]-20}">B</text><text x="${pc[0]}" y="${pc[1]+22}">C</text>`;
+$('#s2').innerHTML=h;const ok=Math.abs(x-m/2)<.6;
+$('#o2').innerHTML=`🔴 Sudut pusat ∠AOB = <b>${F(m)}°</b> &nbsp; 🔵 Sudut keliling ∠ACB = <b>${F(x)}°</b><br>Perbandingan pusat : keliling = <b>${F(m/(x||1))} : 1</b><br>`+(ok?`<span class="ok">✅ Sudut pusat = 2 × sudut keliling (${F(m)} = 2 × ${F(x)}). Geser C: sudut keliling tetap sama selama C di busur besar!</span>`:`<span class="no">C berada di busur kecil.</span> Di sini sudut keliling = 180° − ½ × sudut pusat = ${F(180-m/2)}°.`)+(Math.abs(m-180)<.6?`<br><span class="ok">⭐ AB diameter → sudut keliling = 90° (siku-siku)!</span>`:'')}
+setup($('#s2'),(id,x,y)=>{const a=ang(x,y,200,150);if(id==='A')A2=a;else if(id==='B')B2=a;else C2=a;r2()});
+const mid=()=>A2+sd(B2-A2)/2+180;
+$('#g2a').onclick=()=>{const v=Math.min(180,Math.max(1,num($('#i2a').value)||120));B2=A2+v;C2=mid();r2()};
+$('#g2b').onclick=()=>{const v=Math.min(90,Math.max(1,num($('#i2b').value)||60));B2=A2+2*v;C2=mid();r2()};
+$('#g2c').onclick=()=>{B2=A2+180;r2()};
+
+/* ===== TAB 3 ===== */
+function r3(){const r=+$('#r3').value,th=+$('#th3').value,pi=$('#pi3').value==='a'?22/7:3.14,ps=$('#pi3').value==='a'?'22/7':'3,14';
+$('#rv').textContent=r;$('#tv').textContent=th;
+const K=2*pi*r,L=pi*r*r,bus=th/360*K,jur=th/360*L,sn=.5*r*r*Math.sin(th*D),tem=jur-sn,seg=Math.abs(sn);
+const R=20+r*5.5,a=P(200,150,R,0),b=P(200,150,R,th),lg=th>180?1:0;
+let h=`<circle cx="200" cy="150" r="${R}" fill="none" stroke="#7f8c8d" stroke-width="2"/>`;
+if($('#c3a').checked)h+=`<path d="M200 150L${a[0]} ${a[1]}A${R} ${R} 0 ${lg} 1 ${b[0]} ${b[1]}Z" fill="#f39c12" fill-opacity=".5"/>`;
+if($('#c3b').checked)h+=`<path d="M${a[0]} ${a[1]}A${R} ${R} 0 ${lg} 1 ${b[0]} ${b[1]}Z" fill="#27ae60" fill-opacity=".75"/>`;
+if($('#c3c').checked)h+=`<polygon points="200,150 ${a[0]},${a[1]} ${b[0]},${b[1]}" fill="#a98bd9" fill-opacity=".7"/>`;
+h+=ln([200,150],a,'#34495e')+ln([200,150],b,'#34495e')+`<text x="${200+R/2}" y="140">r = ${r}</text>`+lab(200,150,22,0,th,'θ')+hd('th',b,'#e67e22');
+$('#s3').innerHTML=h;
+const row=(c,n,v,u)=>`<tr><td><span class="sw" style="background:${c}"></span>${n}</td><td>${v}</td><td><b>${F(...[u])}</b></td></tr>`;
+$('#o3').innerHTML=`<table>
+<tr><td>Keliling K = 2πr</td><td>2 × ${ps} × ${r}</td><td><b>${F(K)} cm</b></td></tr>
+<tr><td>Luas L = πr²</td><td>${ps} × ${r} × ${r}</td><td><b>${F(L)} cm²</b></td></tr>
+<tr><td>Panjang busur</td><td>${th}/360 × ${F(K)}</td><td><b>${F(bus)} cm</b></td></tr>
+<tr><td><span class="sw" style="background:#f39c12"></span>Luas juring</td><td>${th}/360 × ${F(L)}</td><td><b>${F(jur)} cm²</b></td></tr>
+<tr><td><span class="sw" style="background:#a98bd9"></span>Luas segitiga AOB</td><td>½ × ${r}² × sin ${th}°</td><td><b>${F(seg)} cm²</b></td></tr>
+<tr><td><span class="sw" style="background:#27ae60"></span>Luas tembereng</td><td>${F(jur)} − ${th>180?'('+F(-seg)+')':F(seg)}</td><td><b>${F(tem)} cm²</b></td></tr></table>`;
+window.jr=jur}
+setup($('#s3'),(id,x,y)=>{$('#th3').value=Math.min(355,Math.max(5,Math.round(norm(ang(x,y,200,150)))));r3()});
+['r3','th3','pi3','c3a','c3b','c3c'].forEach(i=>$('#'+i).oninput=r3);
+$('#gb').onclick=()=>{const g=num($('#gs').value);if(isNaN(g)){$('#gr').textContent='Isi tebakan dulu.';return}
+const d=Math.abs(g-window.jr);$('#gr').innerHTML=(d<.5?'<span class="ok">🎯 Tepat!</span>':'<span class="no">Selisih '+F(d)+' cm²</span>')+' Luas juring = '+F(window.jr)+' cm²'};
+
+/* ===== TAB 4 ===== */
+const Q=[["🛣️ Dua jalan raya berpotongan. Salah satu sudutnya 125°. Berapa sudut yang berpelurus dengannya?",55,"°","Sudut berpelurus berjumlah 180°.","180 − 125 = ?","180° − 125° = 55°"],
+["🚂 Dua rel kereta sejajar dipotong jalan. Satu sudut 68°. Berapa sudut berseberangan dalamnya?",68,"°","Berseberangan dalam sama besar.","Hasilnya sama dengan sudut tadi.","Sama besar, jadi 68°."],
+["🚂 Pada rel yang sama, berapa sudut sepihak dalam dari sudut 68°?",112,"°","Sepihak dalam berjumlah 180°.","180 − 68","180° − 68° = 112°"],
+["🕓 Jam menunjukkan pukul 04.00. Berapa sudut terkecil antara jarum jam dan jarum menit?",120,"°","Satu jam di jam dinding = 30°.","4 × 30","4 × 30° = 120°"],
+["🪜 Tangga bersandar di dinding yang tegak lurus lantai. Sudut tangga dengan lantai 65°. Sudut tangga dengan dinding?",25,"°","Dinding dan lantai membentuk 90°.","90 − 65","90° − 65° = 25°"],
+["🎡 Kincir angin punya 8 baling-baling berjarak sama. Berapa sudut pusat antara dua baling-baling bersebelahan?",45,"°","Satu putaran penuh = 360°.","360 ÷ 8","360° ÷ 8 = 45°"],
+["🎯 Sudut keliling suatu busur 35°. Berapa sudut pusat yang menghadap busur yang sama?",70,"°","Sudut pusat = 2 × sudut keliling.","2 × 35","2 × 35° = 70°"],
+["🍕 Pizza berjari-jari 14 cm dipotong 8 sama besar. Berapa luas satu potong? (π = 22/7)",77,"cm²","Luas juring = 1/8 × luas lingkaran.","Luas lingkaran = 22/7 × 14 × 14 = 616","616 ÷ 8 = 77 cm²"],
+["🌳 Taman lingkaran berjari-jari 14 m. Pagar dipasang sepanjang busur bersudut pusat 90°. Berapa panjang pagar? (π = 22/7)",22,"m","Panjang busur = 90/360 × keliling.","Keliling = 2 × 22/7 × 14 = 88","88 ÷ 4 = 22 m"],
+["🌿 Lingkaran r = 10 cm, sudut pusat 90°, π = 3,14. Berapa luas tembereng?",28.5,"cm²","Tembereng = juring − segitiga.","Juring = 78,5; segitiga = ½ × 10 × 10 = 50","78,5 − 50 = 28,5 cm²"]];
+let qi=0,hu=0,star=0,done=false;
+function rq(){const q=$('#q');if(qi>=Q.length){const b=star>=25?'🏆 Raja Lingkaran':star>=18?'🕵️ Detektif Sudut':'🌱 Pejuang Sudut';q.innerHTML=`<h2>${b}</h2><p>Bintang kamu: <b>${star} / ${Q.length*3}</b> ⭐</p><button class="b" id="rs">Main lagi</button>`;$('#rs').onclick=()=>{qi=0;star=0;hu=0;rq()};return}
+const d=Q[qi];q.innerHTML=`<div class="row"><b>Soal ${qi+1} / ${Q.length}</b> &nbsp; ⭐ ${star}</div><p>${d[0]}</p><div class="row"><input type="number" id="qa" step="any"> ${d[2]} <button class="b" id="qc">Periksa</button><button class="b o" id="qh">💡 Petunjuk</button></div><div id="qr"></div>`;done=false;hu=0;
+$('#qh').onclick=()=>{if(hu<2)hu++;$('#qr').innerHTML='💡 '+d[2+hu]};
+$('#qc').onclick=()=>{if(done)return;const v=num($('#qa').value);if(isNaN(v))return;
+if(Math.abs(v-d[1])<.06){const s=Math.max(1,3-hu);star+=s;done=true;$('#qr').innerHTML=`<span class="ok">✅ Benar! +${s} ⭐</span><br>Pembahasan: ${d[5]}<br><button class="b" id="qn">Lanjut →</button>`;$('#qn').onclick=()=>{qi++;rq()}}
+else $('#qr').innerHTML='<span class="no">Belum tepat, coba lagi atau pakai petunjuk.</span>'}}
+
+/* ===== NAV ===== */
+const M={1:'Misi: Temukan sifat sudut pada dua garis yang berpotongan dan dua garis sejajar.',2:'Misi: Buktikan sudut pusat = 2 × sudut keliling dengan menggeser titik A, B, dan C.',3:'Misi: Hitung keliling, luas juring, segitiga, dan tembereng dengan mengubah r dan θ.',4:'Misi: Selesaikan 10 soal cerita dan kumpulkan bintang sebanyak mungkin!'};
+function show(n){[1,2,3,4].forEach(i=>$('#t'+i).classList.toggle('hide',i!=n));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));$('#misi').textContent=M[n];
+if(n==1)r1();if(n==2)r2();if(n==3)r3();if(n==4)rq()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+show(1);
+</script></body></html>
